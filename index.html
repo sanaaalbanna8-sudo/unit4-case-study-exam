@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دراسة حالة: برنامج واحد بلغتين · الوحدة 4 البرمجة · هدف التعلم (أ)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- الشريط العلوي -->
+<header class="bar" id="bar" hidden>
+  <div class="bar-in">
+    <div class="who"><b id="whoName"></b><span id="whoClass"></span></div>
+    <nav class="steps" id="steps" aria-label="أقسام الاختبار"></nav>
+    <div class="bar-tools">
+      <button type="button" class="codebtn py" data-open="py">كود Python</button>
+      <button type="button" class="codebtn cs" data-open="cs">كود C#</button>
+      <button type="button" class="codebtn both" data-open="both">الكودان معاً</button>
+    </div>
+  </div>
+  <div class="save" id="save" aria-live="polite"></div>
+</header>
+
+<main id="main">
+  <!-- شاشة الدخول -->
+  <section class="screen" id="s-login">
+    <div class="card narrow">
+      <div class="kicker">الوحدة 4: البرمجة · هدف التعلم (أ)</div>
+      <h1>دراسة حالة: برنامج واحد بلغتين</h1>
+      <p class="muted">«تقرير علامات الطالب» بلغة <span class="ltr">Python</span> وبلغة <span class="ltr">C#</span></p>
+      <form id="loginForm" autocomplete="off" novalidate>
+        <label>الاسم الثلاثي<input id="fName" required maxlength="60" placeholder="مثال: سارة أحمد علي"></label>
+        <div class="row2">
+          <label>الصف<select id="fGrade" required><option value="">اختاري</option><option>الحادي عشر</option><option>الثاني عشر</option></select></label>
+          <label>الشعبة<select id="fSection" required><option value="">اختاري</option><option>أ</option><option>ب</option><option>ج</option><option>د</option><option>هـ</option><option>و</option></select></label>
+        </div>
+        <label>رمزك السري (4 أرقام)<input id="fPin" required inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" class="pin"></label>
+        <p class="hint">أول مرة: اختاري أي 4 أرقام وتذكّريها. ستحتاجينها لتكملي الحل من جهاز آخر (في البيت مثلاً) بنفس الاسم والصف والشعبة.</p>
+        <p class="err" id="loginErr" hidden></p>
+        <button type="submit" class="primary big" id="loginBtn">ابدئي / تابعي الحل</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="screen" id="s-intro" hidden></section>
+  <section class="screen" id="s-part" hidden></section>
+  <section class="screen" id="s-review" hidden></section>
+  <section class="screen" id="s-done" hidden></section>
+</main>
+
+<!-- نافذة الكود -->
+<div class="codeview" id="codeview" hidden role="dialog" aria-modal="true" aria-label="الكود">
+  <div class="cv-bar">
+    <button type="button" class="back big" id="cvBack">→ رجوع إلى الأسئلة</button>
+    <div class="cv-tabs">
+      <button type="button" data-tab="py">Python</button>
+      <button type="button" data-tab="cs">C#</button>
+      <button type="button" data-tab="both">الكودان معاً</button>
+    </div>
+  </div>
+  <div class="cv-body" id="cvBody"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="codes.js"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
