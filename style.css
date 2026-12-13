@@ -20,7 +20,7 @@
 
 *{box-sizing:border-box}
 html{scroll-padding-top:160px}
-body{margin:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.8;
+body{margin:0;overflow-x:clip;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.8;
   background:var(--bg) radial-gradient(circle,#d6dbe8 1px,transparent 1.2px) 0 0/22px 22px}
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -207,6 +207,9 @@ ol.scen{margin:6px 0 0;padding-inline-start:22px}
 .toast.warn{background:#7c2d12;border-color:#c2410c}
 
 #print{display:none}
+.site-foot{direction:ltr;text-align:center;font-family:var(--mono);font-size:13px;color:#8fa0c0;background:var(--night);padding:16px 12px;border-top:3px solid transparent;border-image:linear-gradient(90deg,#06b6d4,#4f46e5,#7c3aed,#db2777,#d97706) 1}
+.site-foot .logo{font-size:12px;padding:1px 6px;margin-right:6px}
+.pr-foot{direction:ltr;text-align:center;font-size:9.5pt;color:#555;border-top:1px solid #bbb;margin-top:16px;padding-top:6px}
 
 @media (max-width:900px){
   .login{grid-template-columns:1fr;min-height:0}

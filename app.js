@@ -499,7 +499,7 @@ Result: PASS`;
           }).join('')}</tbody></table>`;
         }).join('')}</div>`).join('')}</section>`).join('');
     $('#print').innerHTML = `<div class="pr-head"><h1>دراسة حالة: برنامج واحد بلغتين</h1>
-      <div class="meta"><span>الوحدة 4: البرمجة · هدف التعلم (أ)</span><span>الاسم: <b>${esc(S.name)}</b></span><span>الصف ${esc(S.grade)} · الشعبة ${esc(S.section)}</span><span>${esc(date)}</span><span>أسئلة مُجابة: ${answeredCount()} من ${ALLQ.length}</span></div></div>${parts}`;
+      <div class="meta"><span>الوحدة 4: البرمجة · هدف التعلم (أ)</span><span>الاسم: <b>${esc(S.name)}</b></span><span>الصف ${esc(S.grade)} · الشعبة ${esc(S.section)}</span><span>${esc(date)}</span><span>أسئلة مُجابة: ${answeredCount()} من ${ALLQ.length}</span></div></div>${parts}<div class="pr-foot">© ${new Date().getFullYear()} Sanaa Albanna. All rights reserved.</div>`;
     const oldTitle = document.title;
     document.title = 'دراسة حالة - ' + S.name;
     const restore = () => { document.title = oldTitle; window.removeEventListener('afterprint', restore); };
@@ -563,5 +563,6 @@ Result: PASS`;
 
   /* زر خروج صغير في الشريط */
   $('.who').insertAdjacentHTML('beforeend', '<button type="button" data-logout>خروج (عملك محفوظ)</button>');
+  $('#year').textContent = new Date().getFullYear();
   prefill();
 })();
