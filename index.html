@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
 <title>دراسة حالة: برنامج واحد بلغتين · الوحدة 4 البرمجة · هدف التعلم (أ)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,35 +15,59 @@
 <!-- الشريط العلوي -->
 <header class="bar" id="bar" hidden>
   <div class="bar-in">
-    <div class="who"><b id="whoName"></b><span id="whoClass"></span></div>
-    <nav class="steps" id="steps" aria-label="أقسام الاختبار"></nav>
+    <div class="brand"><span class="logo">&lt;/&gt;</span><div class="who"><b id="whoName"></b><span id="whoClass"></span></div></div>
+    <nav class="steps" id="steps" aria-label="أقسام دراسة الحالة"></nav>
     <div class="bar-tools">
-      <button type="button" class="codebtn py" data-open="py">كود Python</button>
-      <button type="button" class="codebtn cs" data-open="cs">كود C#</button>
+      <button type="button" class="codebtn py" data-open="py"><span class="dotc"></span>Python</button>
+      <button type="button" class="codebtn cs" data-open="cs"><span class="dotc"></span><span class="ltr">C#</span></button>
       <button type="button" class="codebtn both" data-open="both">الكودان معاً</button>
     </div>
   </div>
-  <div class="save" id="save" aria-live="polite"></div>
+  <div class="save-row"><div class="save" id="save" aria-live="polite"></div></div>
 </header>
 
 <main id="main">
   <!-- شاشة الدخول -->
   <section class="screen" id="s-login">
-    <div class="card narrow">
-      <div class="kicker">الوحدة 4: البرمجة · هدف التعلم (أ)</div>
-      <h1>دراسة حالة: برنامج واحد بلغتين</h1>
-      <p class="muted">«تقرير علامات الطالب» بلغة <span class="ltr">Python</span> وبلغة <span class="ltr">C#</span></p>
-      <form id="loginForm" autocomplete="off" novalidate>
-        <label>الاسم الثلاثي<input id="fName" required maxlength="60" placeholder="مثال: سارة أحمد علي"></label>
-        <div class="row2">
-          <label>الصف<select id="fGrade" required><option value="">اختاري</option><option>الحادي عشر</option><option>الثاني عشر</option></select></label>
-          <label>الشعبة<select id="fSection" required><option value="">اختاري</option><option>أ</option><option>ب</option><option>ج</option><option>د</option><option>هـ</option><option>و</option></select></label>
+    <div class="login">
+      <div class="login-art" aria-hidden="true">
+        <div class="win py">
+          <div class="win-bar"><i></i><i></i><i></i><span>grades.py</span></div>
+<pre><span class="tk-c"># Python · Procedural</span>
+<span class="tk-k">def</span> <span class="tk-f">average</span>(marks):
+    total = <span class="tk-n">0</span>
+    <span class="tk-k">for</span> m <span class="tk-k">in</span> marks:
+        total = total + m
+    <span class="tk-k">return</span> total / <span class="tk-f">len</span>(marks)</pre>
         </div>
-        <label>رمزك السري (4 أرقام)<input id="fPin" required inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" class="pin"></label>
-        <p class="hint">أول مرة: اختاري أي 4 أرقام وتذكّريها. ستحتاجينها لتكملي الحل من جهاز آخر (في البيت مثلاً) بنفس الاسم والصف والشعبة.</p>
-        <p class="err" id="loginErr" hidden></p>
-        <button type="submit" class="primary big" id="loginBtn">ابدئي / تابعي الحل</button>
-      </form>
+        <div class="win cs">
+          <div class="win-bar"><i></i><i></i><i></i><span>Program.cs</span></div>
+<pre><span class="tk-c">// C# · Object-oriented</span>
+<span class="tk-k">static double</span> <span class="tk-f">Average</span>(<span class="tk-k">int</span>[] marks)
+{
+    <span class="tk-k">int</span> total = <span class="tk-n">0</span>;
+    <span class="tk-k">foreach</span> (<span class="tk-k">int</span> m <span class="tk-k">in</span> marks)
+        total = total + m;
+    <span class="tk-k">return</span> (<span class="tk-k">double</span>)total / marks.Length;
+}</pre>
+        </div>
+      </div>
+      <div class="card login-card">
+        <div class="kicker">الوحدة 4: البرمجة <span class="term">Unit 4 · Programming</span></div>
+        <h1>دراسة حالة: برنامج واحد بلغتين</h1>
+        <p class="tagline"><span class="tag">Case Study</span> «تقرير علامات الطالب» بلغة <span class="ltr">Python</span> وبلغة <span class="ltr">C#</span>. هذه <b>دراسة حالة</b> للتعلّم والتفكير، وليست اختباراً.</p>
+        <form id="loginForm" autocomplete="off" novalidate>
+          <label>الاسم الثلاثي<input id="fName" required maxlength="60" placeholder="مثال: أحمد محمد علي"></label>
+          <div class="row2">
+            <label>الصف<select id="fGrade" required><option selected>الثاني عشر</option></select></label>
+            <label>الشعبة<select id="fSection" required><option value="">اختر</option><option>أ</option><option>ب</option><option>ج</option><option>د</option><option>هـ</option><option>و</option></select></label>
+          </div>
+          <label>رمزك السري (4 أرقام)<input id="fPin" required inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="••••" class="pin"></label>
+          <p class="hint">أول مرة: اختر أي 4 أرقام وتذكّرها. ستحتاجها لتكمل الحل من جهاز آخر (في البيت مثلاً) بنفس الاسم والصف والشعبة.</p>
+          <p class="err" id="loginErr" hidden></p>
+          <button type="submit" class="primary big" id="loginBtn">ابدأ / تابع الحل</button>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -55,12 +83,15 @@
     <button type="button" class="back big" id="cvBack">→ رجوع إلى الأسئلة</button>
     <div class="cv-tabs">
       <button type="button" data-tab="py">Python</button>
-      <button type="button" data-tab="cs">C#</button>
+      <button type="button" data-tab="cs"><span class="ltr">C#</span></button>
       <button type="button" data-tab="both">الكودان معاً</button>
     </div>
   </div>
   <div class="cv-body" id="cvBody"></div>
 </div>
+
+<!-- نسخة الطباعة / PDF -->
+<div id="print"></div>
 
 <div class="toast" id="toast" hidden></div>
 
