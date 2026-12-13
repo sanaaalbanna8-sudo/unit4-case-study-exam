@@ -446,7 +446,7 @@ Result: PASS`;
         { h: 'محاولات لصق مرفوضة', v: String(S.meta.paste) },
         { h: 'مرات مغادرة الصفحة', v: String(S.meta.leave) },
         { h: 'دقائق خارج الصفحة', v: String(Math.round(S.meta.away / 6) / 10) },
-      ].concat(ALLQ.map(q => ({ h: 'س' + q.n + ' · ' + txt(q.title), v: compose(q) })));
+      ].concat(ALLQ.map(q => ({ h: 'س' + q.n + ' · ' + txt(q.title), v: compose(q) })), [{ h: 'نسخة Markdown', v: buildMd() }]);
       const res = await api(Object.assign(base(), { action: 'submit', data: snapshot(), answered: answeredCount(), total: ALLQ.length, columns }));
       if (res.status === 'ok' || res.status === 'already') {
         S.submitted = true; S.dirty = false;
@@ -481,6 +481,43 @@ Result: PASS`;
     setPart(null);
     $('#fPin').value = ''; $('#bar').hidden = true; $$('.screen').forEach(s => { s.hidden = true; });
     $('#s-login').hidden = false; prefill();
+  }
+
+  /* ---------------- نسخة Markdown للتصحيح (تُرسل مع التسليم) ---------------- */
+  function mdPrompt(html) {
+    const d = document.createElement('div');
+    d.innerHTML = html.replace(/<li>/g, '\n- ').replace(/<br>/g, '\n').replace(/<\/ul>/g, '\n');
+    return d.textContent.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+  }
+  function buildMd() {
+    const cell = v => String(v || '—').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+    const block = v => v ? v.split(/\r?\n/).map(l => '> ' + l).join('\n') : '> _لم تُكتب إجابة_';
+    const out = [`# دراسة حالة: برنامج واحد بلغتين`, '',
+      `- **الاسم:** ${S.name}`, `- **الصف:** ${S.grade} · **الشعبة:** ${S.section}`,
+      `- **التسليم:** ${new Date().toLocaleString('ar-JO')}`, `- **أسئلة مُجابة:** ${answeredCount()} من ${ALLQ.length}`,
+      `- **محاولات لصق مرفوضة:** ${S.meta.paste} · **مرات مغادرة الصفحة:** ${S.meta.leave} · **دقائق خارج الصفحة:** ${Math.round(S.meta.away / 6) / 10}`, ''];
+    PARTS.forEach((p, pi) => {
+      out.push(`## الجزء ${pi + 1}: ${p.title} (${p.en})`, '');
+      p.questions.forEach(q => {
+        out.push(`### س${q.n} · ${txt(q.title)}`, '', mdPrompt(q.prompt), '');
+        q.fields.forEach(f => {
+          if (f.t === 'table') {
+            out.push('| ' + f.head.map(h => cell(txt(h))).join(' | ') + ' |', '|' + f.head.map(() => '---').join('|') + '|');
+            f.rows.forEach((row, r) => {
+              const cells = row.map(c => cell(txt(c)));
+              for (let c = row.length; c < f.head.length; c++) cells.push(cell(val(q, f.k + '_' + r + '_' + c)));
+              out.push('| ' + cells.join(' | ') + ' |');
+            });
+            out.push('');
+          } else {
+            if (f.label) out.push('**' + f.label + '**', '');
+            out.push(block(val(q, f.k)), '');
+          }
+        });
+      });
+    });
+    out.push('---', `© ${new Date().getFullYear()} Sanaa Albanna. All rights reserved.`);
+    return out.join('\n');
   }
 
   /* ---------------- حفظ PDF (نسخة طباعة مرتبة) ---------------- */

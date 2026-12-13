@@ -21,11 +21,18 @@
  *  (حتى يبقى الرابط نفسه).
  *  للتأكد: افتحي رابط /exec في المتصفح، يجب أن تظهر {"status":"ok", ...}
  *
- *  إدارة الطالبات (من ورقة «المسودات»):
- *  - نسيت الطالبة رمزها: امسحي خانة «الرمز (مشفّر)» في صفها. أول رمز تكتبه بعدها يصبح رمزها الجديد.
- *  - تريدين فتح الاختبار لطالبة بعد التسليم: غيّري «الحالة» من «مُسلَّم» إلى «مسودة».
- *    (إذا سلّمت مرة ثانية يظهر لها صف جديد في ورقة الإجابات.)
+ *  إدارة الطلاب (من ورقة «المسودات»):
+ *  - نسي الطالب رمزه: امسحي خانة «الرمز (مشفّر)» في صفه. أول رمز يكتبه بعدها يصبح رمزه الجديد.
+ *  - تريدين فتح دراسة الحالة لطالب بعد التسليم: غيّري «الحالة» من «مُسلَّم» إلى «مسودة».
+ *    (إذا سلّم مرة ثانية يظهر له صف جديد في ورقة الإجابات.)
  *  - لا تعدّلي عمود «المفتاح» ولا «الإجابات (JSON)».
+ *
+ *  ملفات md للتصحيح:
+ *  - من قائمة الجدول «📄 دراسة الحالة» ← «تصدير ملفات md للتصحيح».
+ *  - يُنشأ ملف md لكل طالب سلّم، وملف «كل الطلاب.md»، داخل مجلد
+ *    «دراسة الحالة - ملفات md» في Google Drive. التصدير مرة ثانية يستبدل الملفات القديمة.
+ *  - أول مرة يطلب إذناً للوصول إلى Drive: وافقي عليه.
+ *  - إضافة القائمة والتصدير لا تحتاج Deploy جديداً.
  */
 
 const RESULTS_SHEET = 'إجابات دراسة الحالة';
@@ -33,10 +40,10 @@ const DRAFTS_SHEET = 'المسودات';
 const ST_DRAFT = 'مسودة';
 const ST_DONE = 'مُسلَّم';
 
-const DRAFT_HEADERS = ['المفتاح', 'اسم الطالبة', 'الصف', 'الشعبة', 'الرمز (مشفّر)', 'الحالة',
+const DRAFT_HEADERS = ['المفتاح', 'اسم الطالب', 'الصف', 'الشعبة', 'الرمز (مشفّر)', 'الحالة',
   'آخر شاشة', 'أسئلة مُجابة', 'بدأت', 'آخر حفظ', 'الإجابات (JSON)'];
 const D = { KEY: 1, NAME: 2, GRADE: 3, SECTION: 4, PIN: 5, STATUS: 6, STEP: 7, ANSWERED: 8, STARTED: 9, SAVED: 10, JSON: 11 };
-const RESULT_BASE = ['وقت التسليم', 'اسم الطالبة', 'الصف', 'الشعبة', 'بدأت', 'المدة (دقيقة)', 'أسئلة مُجابة'];
+const RESULT_BASE = ['وقت التسليم', 'اسم الطالب', 'الصف', 'الشعبة', 'بدأت', 'المدة (دقيقة)', 'أسئلة مُجابة'];
 
 /** تشغيل يدوي لمرة واحدة: ينشئ الورقتين ويطلب الأذونات */
 function setup() {
@@ -74,7 +81,7 @@ function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return json_({ status: 'error', message: 'طلب غير صالح' }); }
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(25000)) return json_({ status: 'busy', message: 'الخادم مشغول، حاولي بعد لحظات' });
+  if (!lock.tryLock(25000)) return json_({ status: 'busy', message: 'الخادم مشغول، حاول بعد لحظات' });
   try {
     if (req.action === 'load') return json_(load_(req));
     if (req.action === 'save') return json_(save_(req));
@@ -200,3 +207,56 @@ function submit_(req) {
   dsh.getRange(r, D.STATUS).setValue(ST_DONE);
   return { status: 'ok', at: now.toISOString() };
 }
+
+/* ---------------- ملفات md للتصحيح ---------------- */
+const MD_HEADER = 'نسخة Markdown';
+const MD_FOLDER = 'دراسة الحالة - ملفات md';
+
+/** يضيف قائمة «📄 دراسة الحالة» عند فتح الجدول */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('📄 دراسة الحالة')
+    .addItem('تصدير ملفات md للتصحيح', 'exportMarkdown')
+    .addToUi();
+}
+
+/** ينشئ ملف md لكل طالب سلّم، وملفاً واحداً لكل الطلاب، في مجلد على Drive */
+function exportMarkdown() {
+  const ui = SpreadsheetApp.getUi();
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(RESULTS_SHEET);
+  if (!sh || sh.getLastRow() < 2) { ui.alert('لا توجد تسليمات بعد.'); return; }
+  const data = sh.getDataRange().getValues();
+  const col = data[0].map(String).indexOf(MD_HEADER);
+  if (col < 0) { ui.alert('لا يوجد عمود «' + MD_HEADER + '» بعد. يظهر مع أول تسليم من النسخة الجديدة.'); return; }
+
+  // آخر تسليم لكل طالب هو المعتمد
+  const byName = {};
+  const missing = [];
+  for (let r = 1; r < data.length; r++) {
+    const md = String(data[r][col] || '');
+    const name = String(data[r][1] || '').trim();
+    if (!name) continue;
+    if (!md) { missing.push(name); continue; }
+    byName[fileName_(name + ' - ' + data[r][3])] = md;
+  }
+  const names = Object.keys(byName).sort();
+  if (!names.length) { ui.alert('لا توجد تسليمات فيها نسخة Markdown.'); return; }
+
+  const it = DriveApp.getFoldersByName(MD_FOLDER);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(MD_FOLDER);
+  const all = [];
+  names.concat(['كل الطلاب']).forEach(function (n) {
+    const old = folder.getFilesByName(n + '.md');
+    while (old.hasNext()) old.next().setTrashed(true);
+  });
+  names.forEach(function (n) {
+    folder.createFile(n + '.md', byName[n], 'text/markdown');
+    all.push(byName[n]);
+  });
+  folder.createFile('كل الطلاب.md', all.join('\n\n---\n\n'), 'text/markdown');
+  sh.hideColumns(col + 1);
+
+  ui.alert('تم تصدير ' + names.length + ' ملف md، وملف «كل الطلاب.md».\n\nالمجلد في Drive: «' + MD_FOLDER + '»\n' + folder.getUrl() +
+    (missing.length ? '\n\nتسليمات قديمة بلا نسخة Markdown: ' + missing.join('، ') : ''));
+}
+
+function fileName_(s) { return String(s).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 120); }
