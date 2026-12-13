@@ -120,6 +120,9 @@ form .primary{width:100%;margin-top:6px}
 .q h3{margin:0;font-size:17.5px;font-weight:700;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .qstate{margin-inline-start:auto;font-size:12.5px;color:var(--muted);background:#f3f5fa;border-radius:999px;padding:1px 11px}
 .qstate.full{color:var(--ok);background:#e8f8f1} .qstate.part{color:var(--warn);background:#fff6e5}
+.bank{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.bank li{background:var(--pcBg);border:1px solid color-mix(in srgb,var(--pc) 25%,transparent);border-radius:10px;padding:5px 12px}
+.bank b{display:inline-grid;place-items:center;min-width:28px;height:28px;margin-inline-end:10px;border-radius:8px;background:var(--pc);color:#fff}
 .prompt{margin:4px 0 12px;user-select:none;-webkit-user-select:none}
 .ref{border:1px solid;border-radius:7px;font-family:var(--mono);font-size:12px;font-weight:700;padding:0 8px;margin:0 2px;cursor:pointer;direction:ltr;unicode-bidi:isolate;vertical-align:1px;transition:filter .15s}
 .ref.py{color:var(--py);border-color:#a7e3bc;background:var(--pyBg)} .ref.cs{color:var(--cs);border-color:#d5c2fb;background:var(--csBg)}
